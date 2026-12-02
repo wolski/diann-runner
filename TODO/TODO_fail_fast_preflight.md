@@ -1,5 +1,7 @@
 # TODO: fail A386 workunits at the start, not after DIA-NN
 
+Status 2026-12-02: options 2+3 implemented in `preflight.py`, called from `prepare.run_request()` after `prepare_work_dir()` and before Snakemake (not as a Snakemake rule: a rule would still let conversions start in parallel). The check runs `scripts/prolfqua_dataset_check.sh` in the configured prolfquapp image (2.9.0 unchanged), and that script calls the same `read_annotation(QC = TRUE, repeated = FALSE)` as `run_qc_preprocess`. Verified on r-038 with docker and apptainer: the WU355816 dataset fails in seconds, the fixed one passes. Open: `make_lock` + deploy; the prolfquapp upstream fix.
+
 Goal: anything that will make a downstream step fail must be detected before DIA-NN starts. Today the input checks in `validate_request()` cover only raw files and FASTAs. Everything else surfaces after the expensive part has run.
 
 ## Trigger case: WU355816 (2026-12-02)

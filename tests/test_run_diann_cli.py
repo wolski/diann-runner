@@ -448,7 +448,9 @@ class TestSushiEndToEnd(unittest.TestCase):
             with mock.patch(
                 "diann_runner.prepare.subprocess.run",
                 return_value=SimpleNamespace(returncode=0),
-            ) as run_mock:
+            ) as run_mock, mock.patch(
+                "diann_runner.prepare.run_preflight"
+            ) as preflight_mock:
                 rc = sushi(
                     params=fx["params"],
                     dataset=fx["dataset"],
@@ -456,6 +458,7 @@ class TestSushiEndToEnd(unittest.TestCase):
                     output_dir=fx["work"],
                 )
             self.assertEqual(rc, 0)
+            preflight_mock.assert_called_once()
 
             # Readable override flowed through SUSHI_TO_DRUNNER → param_core → TOML.
             params = DIANNRunnerParams.from_toml(fx["work"] / "diann_runner_params.toml")

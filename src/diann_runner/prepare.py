@@ -24,6 +24,7 @@ from diann_runner.request import (
     load_dataset,
     validate_request,
 )
+from diann_runner.preflight import run_preflight
 from diann_runner.snakemake_cli import get_snakefile_path
 
 PARAMS_TOML = "diann_runner_params.toml"
@@ -247,6 +248,8 @@ def run_request(
     """Validate, materialize the work dir, and invoke Snakemake. Returns exit code."""
     validate_request(request)
     prepare_work_dir(request)
+    if not dry_run:
+        run_preflight(request)
     cmd = build_snakemake_command(request, dry_run=dry_run, extra_args=extra_args)
     logger.info("Running: " + " ".join(cmd))
     returncode = subprocess.run(cmd, check=False).returncode
